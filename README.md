@@ -60,6 +60,7 @@ Once the script finishes, open the printed local URL in your browser:
 | Task | Command |
 | :--- | :--- |
 | **Create a safe local backup** | `~/easy-jellyfin-setup.sh --backup` |
+| **Restore a local backup** | `~/easy-jellyfin-setup.sh --restore` |
 | **Uninstall Jellyfin cleanly** | `~/easy-jellyfin-setup.sh --uninstall` |
 | **Stop / Start (Container mode)** | `systemctl --user stop jellyfin.service` / `systemctl --user start jellyfin.service` |
 | **Stop / Start (Native mode)** | `sudo systemctl stop jellyfin.service` / `sudo systemctl start jellyfin.service` |

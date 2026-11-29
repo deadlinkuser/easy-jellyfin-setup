@@ -45,6 +45,14 @@ while [[ $# -gt 0 ]]; do
             fi
             shift
             ;;
+        --restore)
+            ACTION="restore"
+            if [[ -n "${2:-}" && ! "${2:-}" =~ ^- ]]; then
+                TARGET_NAME="$2"
+                shift
+            fi
+            shift
+            ;;
         --uninstall)
             ACTION="uninstall"
             if [[ -n "${2:-}" && ! "${2:-}" =~ ^- ]]; then
@@ -60,7 +68,8 @@ ${PROJECT_NAME} (${PROJECT_VERSION})
 Usage:
   ./$(basename "$0")                 Run the guided Jellyfin installer
   ./$(basename "$0") --keep          Keep this script after installation completes
-  ./$(basename "$0") --backup [name] Create a safe local backup archive on demand
+  ./$(basename "$0") --backup [name]  Create a safe local backup archive (with live progress)
+  ./$(basename "$0") --restore [name] Safely restore a Jellyfin backup archive with confirmation
   ./$(basename "$0") --uninstall [name] Cleanly remove a Jellyfin install
   ./$(basename "$0") --help          Show this help message
 EOF
@@ -200,8 +209,22 @@ run_backup() {
 
         # [NOTE] Exclude disposable cache and transcode temp files so the backup
         #   archive stays small, fast, and focused on your database & settings.
+        info "Creating backup in ${archive_path} — large libraries can take several minutes, please wait..."
         tar --exclude='config/cache' --exclude='config/transcodes' \
-            -czf "$archive_path" -C "${HOME}/containers/${app_name}" config
+            -czf "$archive_path" -C "${HOME}/containers/${app_name}" config &
+        local tar_pid=$!
+        local spin='-|/'
+        local start_sec=$SECONDS
+        local idx=0
+        while kill -0 "$tar_pid" 2>/dev/null; do
+            local sz_now
+            sz_now=$(du -sh "$archive_path" 2>/dev/null | cut -f1 || echo "0B")
+            local el=$((SECONDS - start_sec))
+            printf "\r  [%c] Backing up %s config... (%s written, %ds elapsed) " "${spin:idx++%4:1}" "$app_name" "$sz_now" "$el"
+            sleep 0.5
+        done
+        wait "$tar_pid"
+        printf "\r                                                                          \r"
 
         if [[ "$was_running" == true ]]; then
             info "Starting ${app_name}.service back up..."
@@ -228,8 +251,22 @@ run_backup() {
 
         trap '[[ "$native_was_running" == true ]] && sudo systemctl start jellyfin.service' EXIT
 
+        info "Creating native backup in ${archive_path} — large libraries can take several minutes, please wait..."
         sudo tar --exclude='*/cache' --exclude='*/transcodes' \
-            -czf "$archive_path" -C /var/lib jellyfin
+            -czf "$archive_path" -C /var/lib jellyfin &
+        local ntar_pid=$!
+        local nspin='-|/'
+        local nstart=$SECONDS
+        local nidx=0
+        while kill -0 "$ntar_pid" 2>/dev/null; do
+            local nsz
+            nsz=$(sudo du -sh "$archive_path" 2>/dev/null | cut -f1 || echo "0B")
+            local nel=$((SECONDS - nstart))
+            printf "\r  [%c] Backing up native Jellyfin... (%s written, %ds elapsed) " "${nspin:nidx++%4:1}" "$nsz" "$nel"
+            sleep 0.5
+        done
+        wait "$ntar_pid"
+        printf "\r                                                                          \r"
         sudo chown "${USER}:${USER}" "$archive_path"
 
         if [[ "$native_was_running" == true ]]; then
@@ -247,6 +284,96 @@ run_backup() {
 }
 
 # ==============================================================================
+# ==============================================================================
+# 3B. SAFE ON-DEMAND RESTORE FUNCTION (--restore)
+# ==============================================================================
+run_restore() {
+    echo -e "\n${BOLD}=== ${PROJECT_NAME}: Safe Backup Restore ===${NC}\n"
+
+    if [[ "$EUID" -eq 0 ]]; then
+        err "Do NOT run --restore as root/sudo. Run as your standard user."
+        exit 1
+    fi
+
+    local app_name="${TARGET_NAME}"
+    if [[ -z "$app_name" ]]; then
+        read -rp "$(echo -e "${BOLD}Instance name to restore [jellyfin]: ${NC}")" app_name
+        app_name="${app_name:-jellyfin}"
+    fi
+
+    local backup_dir="${HOME}/backups/${app_name}"
+    if [[ ! -d "$backup_dir" ]]; then
+        err "No backup folder found at ${backup_dir}. Nothing was changed."
+        exit 1
+    fi
+
+    mapfile -t archives < <(ls -1t "${backup_dir}"/*.tar.gz 2>/dev/null || true)
+    if [[ ${#archives[@]} -eq 0 ]]; then
+        err "No .tar.gz backup archives found in ${backup_dir}. Nothing was changed."
+        echo "  (Tip: If you meant to create a backup, run: ./$(basename "$0") --backup ${app_name})"
+        exit 1
+    fi
+
+    echo "Available backups in ${backup_dir}:"
+    local i=1
+    for a in "${archives[@]}"; do
+        echo "  [$i] $(basename "$a") ($(du -h "$a" | cut -f1))"
+        ((i++))
+    done
+    echo ""
+    read -rp "$(echo -e "${BOLD}Choose backup number to restore: ${NC}")" choice
+    choice="${choice:-1}"
+    if ! [[ "$choice" =~ ^[0-9]+$ ]] || (( choice < 1 || choice > ${#archives[@]} )); then
+        err "Invalid selection. Restore cancelled."
+        exit 1
+    fi
+
+    local selected_archive="${archives[$((choice-1))]}"
+    warn "This will replace your current '${app_name}' configuration with:"
+    echo -e "  ${BOLD}${selected_archive}${NC}"
+    echo "  (Your current config folder will be preserved safely as config.pre-restore.<timestamp>)"
+    read -rp "$(echo -e "${BOLD}Type RESTORE to proceed: ${NC}")" confirm_word
+    if [[ "$confirm_word" != "RESTORE" ]]; then
+        info "Restore cancelled. Nothing was changed."
+        exit 0
+    fi
+
+    local quadlet_file="${HOME}/.config/containers/systemd/${app_name}.container"
+    local app_dir="${HOME}/containers/${app_name}"
+    local ts
+    ts=$(date +%F_%H%M%S)
+
+    if [[ -f "$quadlet_file" && -d "$app_dir" ]]; then
+        info "Stopping ${app_name}.service..."
+        systemctl --user stop "${app_name}.service" 2>/dev/null || true
+        if [[ -d "${app_dir}/config" ]]; then
+            mv "${app_dir}/config" "${app_dir}/config.pre-restore.${ts}"
+            info "Saved previous config to ${app_dir}/config.pre-restore.${ts}"
+        fi
+        info "Extracting backup archive (please wait)..."
+        tar -xzf "$selected_archive" -C "$app_dir"
+        info "Starting ${app_name}.service..."
+        systemctl --user start "${app_name}.service"
+        ok "Restore complete! Verify Jellyfin at http://127.0.0.1:8096"
+        exit 0
+    fi
+
+    if [[ "$app_name" == "jellyfin" && -d "/var/lib/jellyfin" ]]; then
+        info "Stopping native jellyfin.service (requires sudo)..."
+        sudo systemctl stop jellyfin.service
+        sudo mv /var/lib/jellyfin "/var/lib/jellyfin.pre-restore.${ts}"
+        info "Extracting native backup archive (please wait)..."
+        sudo tar -xzf "$selected_archive" -C /var/lib/
+        sudo chown -R jellyfin:jellyfin /var/lib/jellyfin
+        sudo systemctl start jellyfin.service
+        ok "Native restore complete!"
+        exit 0
+    fi
+
+    err "No Podman Quadlet or native Jellyfin installation found for '${app_name}'."
+    exit 1
+}
+
 # 4. UNIFIED UNINSTALLER FUNCTION (--uninstall)
 # ==============================================================================
 # [NOTE] Cleanly removes either a Rootless Podman Quadlet OR a Native system
@@ -343,6 +470,7 @@ run_uninstall() {
 
 # Route early if --backup or --uninstall was requested
 [[ "$ACTION" == "backup" ]] && run_backup
+[[ "$ACTION" == "restore" ]] && run_restore
 [[ "$ACTION" == "uninstall" ]] && run_uninstall
 
 # ==============================================================================
