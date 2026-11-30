@@ -36,6 +36,14 @@ Before running the installer, find the **specific subfolder** that actually cont
 
 ## Quick Start
 
+### Quick Start Without `git` (`curl` only)
+```bash
+curl -fsSL https://githubusercontent.com -o ~/easy-jellyfin-setup.sh
+chmod +x ~/easy-jellyfin-setup.sh
+~/easy-jellyfin-setup.sh
+```
+
+
 ---
 
 ### 1. Download and Run
