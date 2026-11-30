@@ -3,7 +3,7 @@
 # easy-jellyfin-setup (v2.0.0-beta)
 # Beginner-Friendly Rootless Podman Quadlet & Native Linux Jellyfin Installer
 # ==============================================================================
-# Repository: https://github.com
+# Repository: https://github.com/deadlinkuser/easy-jellyfin-setup
 #
 # [NOTE] Why this script is written this way:
 #   This script is designed both to be easy for newcomers to run AND easy for

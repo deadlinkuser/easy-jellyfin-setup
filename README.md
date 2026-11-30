@@ -2,7 +2,7 @@
 
 A beginner-friendly, interactive Bash installer for setting up **Jellyfin Media Server** on Linux—supporting both **Rootless Podman Containers (Quadlets)** and **Native Linux Package Installs** with smart network storage detection and safe on-demand backups.
 
-> **Status:** `v2.0.0-beta` — Looking for the previous `v1.4.1` release with automated two-stage `systemd` backup timers? -(not recommended for the typical home user)- Grab it anytime from the [`v1.4.1` tag](https://github.com) or the `archive-v1.4.1` branch (not recommended for the typical home user).
+> **Status:** `v2.0.0-beta` — Looking for the previous `v1.4.1` release with automated two-stage `systemd` backup timers? -(not recommended for the typical home user)- Grab it anytime from the [`v1.4.1` tag](https://github.com/deadlinkuser/easy-jellyfin-setup/releases/tag/v1.4.1) or the `archive-v1.4.1` branch (not recommended for the typical home user).
 
 ---
 
@@ -94,4 +94,4 @@ Once the script finishes, open the printed local URL in your browser:
 ## Feedback & Contributions
 
 This project is currently in **`v2.0.0-beta`**. If you run into a quirk on your distro, have an idea to make the prompts clearer for newcomers, or want to suggest an improvement, please open an issue or discussion:
-* **Feedback & Issues:** https://github.com
+* **Feedback & Issues:** https://github.com/deadlinkuser/easy-jellyfin-setup/issues
