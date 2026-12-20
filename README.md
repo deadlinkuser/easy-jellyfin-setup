@@ -1,8 +1,8 @@
-# easy-jellyfin-setup (`v2.0.0-beta`)
+# easy-jellyfin-setup (`v2.0.1-beta`)
 
 A beginner-friendly, interactive Bash installer for setting up **Jellyfin Media Server** on Linux—supporting both **Rootless Podman Containers (Quadlets)** and **Native Linux Package Installs** with smart network storage detection and safe on-demand backups.
 
-> **Status:** `v2.0.0-beta` — Looking for the previous `v1.4.1` release with automated two-stage `systemd` backup timers? -(not recommended for the typical home user)- Grab it anytime from the [`v1.4.1` tag](https://github.com/deadlinkuser/easy-jellyfin-setup/releases/tag/v1.4.1) or the `archive-v1.4.1` branch (not recommended for the typical home user).
+> **Status:** `v2.0.1-beta` — Looking for the previous `v1.4.1` release with automated two-stage `systemd` backup timers? -(not recommended for the typical home user)- Grab it anytime from the [`v1.4.1` tag](https://github.com/deadlinkuser/easy-jellyfin-setup/releases/tag/v1.4.1) or the `archive-v1.4.1` branch (not recommended for the typical home user).
 
 ---
 
@@ -15,6 +15,8 @@ A beginner-friendly, interactive Bash installer for setting up **Jellyfin Media 
   * Automatically lists active `NFS` and `Samba/SMB` shares on your machine.
   * Applies SELinux `:Z` volume labels for local drives (`ext4`, `btrfs`, `xfs`, `zfs`) and omits `:Z` automatically on network shares so mounts never fail.
   * Warns against top-level mount points to protect your Jellyfin library metadata if an external or network drive temporarily disconnects.
+* **VPN-Resilient Container DNS (`1.1.1.1` / `9.9.9.9`):**
+  * Desktop VPNs (like PIA, ProtonVPN, Mullvad, and NordVPN) often rewrite host DNS settings in ways that break rootless container networking—causing Jellyfin plugin catalogs and metadata scrapers (like AniList or TMDB) to fail silently. The installer configures resilient public DNS by default while still letting Pi-hole/AdGuard users specify a custom LAN DNS IP.
 * **Optional Hardware Transcoding (`/dev/dri`):**
   * Detects `/dev/dri` automatically and configures GPU passthrough (`GroupAdd=keep-groups` in container mode, or `render`/`video` group membership in native mode).
 * **Zero Background Timers + Safe On-Demand Backups (`--backup`):**
@@ -89,7 +91,17 @@ Once the script finishes, open the printed local URL in your browser:
 
 ---
 
+## Troubleshooting
+
+* **Plugins or Metadata (AniList/TMDB) Fail to Load While Using a VPN:**
+  * If you run a desktop VPN with a strict **Kill Switch** enabled, or if a metadata provider blocks your VPN's IP address, add `/usr/bin/pasta` to your VPN client's **Split Tunneling ("Bypass VPN")** list and restart Jellyfin:
+    ```bash
+    systemctl --user restart jellyfin.service
+    ```
+
+---
+
 ## Feedback & Contributions
 
-This project is currently in **`v2.0.0-beta`**. If you run into a quirk on your distro, have an idea to make the prompts clearer for newcomers, or want to suggest an improvement, please open an issue or discussion:
+This project is currently in **`v2.0.1-beta`**. If you run into a quirk on your distro, have an idea to make the prompts clearer for newcomers, or want to suggest an improvement, please open an issue or discussion:
 * **Feedback & Issues:** https://github.com/deadlinkuser/easy-jellyfin-setup/issues

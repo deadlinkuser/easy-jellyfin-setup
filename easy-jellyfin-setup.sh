@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# easy-jellyfin-setup (v2.0.0-beta)
+# easy-jellyfin-setup (v2.0.1-beta)
 # Beginner-Friendly Rootless Podman Quadlet & Native Linux Jellyfin Installer
 # ==============================================================================
 # Repository: https://github.com/deadlinkuser/easy-jellyfin-setup
@@ -18,7 +18,7 @@
 set -euo pipefail
 
 PROJECT_NAME="easy-jellyfin-setup"
-PROJECT_VERSION="2.0.0-beta"
+PROJECT_VERSION="2.0.1-beta"
 FEEDBACK_URL="https://github.com/issues"
 
 # ==============================================================================
@@ -693,15 +693,17 @@ case "$MEDIA_FSTYPE" in
 esac
 
 # ==============================================================================
-# 8. PORT & OPTIONAL HARDWARE ACCELERATION
+# 8. PORT, CONTAINER DNS & OPTIONAL HARDWARE ACCELERATION
 # ==============================================================================
 JELLYFIN_PORT="8096"
 ENABLE_GPU=false
+DNS_BLOCK=""
+DNS_SUMMARY="Host Default"
 
 if [[ "$INSTALL_MODE" == "container" ]]; then
     while true; do
         echo ""
-                read -rp "$(echo -e "${BOLD}Web UI port for ${APP_NAME} [default 8096]: ${NC}")" JELLYFIN_PORT
+        read -rp "$(echo -e "${BOLD}Web UI port for ${APP_NAME} [default 8096]: ${NC}")" JELLYFIN_PORT
 
         JELLYFIN_PORT="${JELLYFIN_PORT:-8096}"
         if [[ ! "$JELLYFIN_PORT" =~ ^[0-9]+$ ]] || (( JELLYFIN_PORT < 1024 || JELLYFIN_PORT > 65535 )); then
@@ -716,11 +718,49 @@ if [[ "$INSTALL_MODE" == "container" ]]; then
         fi
         break
     done
+
+    # [NOTE] Desktop VPN clients (like PIA, ProtonVPN, Mullvad, or NordVPN)
+    #   rewrite /etc/resolv.conf with private tunnel DNS IPs (e.g. 10.0.0.242)
+    #   that rootless Podman containers cannot reach, breaking plugin catalogs
+    #   and metadata scrapers. Setting explicit public DNS prevents this.
+    echo ""
+    info "Container DNS Setup (Prevents desktop VPNs from breaking plugins & metadata):"
+    echo "  1) Public DNS: Cloudflare & Quad9 (1.1.1.1 / 9.9.9.9) [Recommended]"
+    echo "  2) Host Default DNS (Use only if you run Pi-hole/AdGuard on your LAN)"
+    echo "  3) Custom DNS IP (e.g., your Pi-hole or router IP)"
+    while true; do
+        read -rp "$(echo -e "${BOLD}Select DNS option [1-3, default 1]: ${NC}")" DNS_CHOICE
+        case "${DNS_CHOICE:-1}" in
+            1)
+                DNS_BLOCK=$'DNS=1.1.1.1\nDNS=9.9.9.9'
+                DNS_SUMMARY="1.1.1.1, 9.9.9.9 (Cloudflare/Quad9)"
+                ok "Configured resilient public DNS (1.1.1.1, 9.9.9.9)."
+                break
+                ;;
+            2)
+                DNS_BLOCK=""
+                DNS_SUMMARY="Host Default"
+                ok "Using host default DNS."
+                break
+                ;;
+            3)
+                read -rp "$(echo -e "${BOLD}Enter custom DNS server IP: ${NC}")" CUSTOM_DNS
+                if [[ -n "$CUSTOM_DNS" ]]; then
+                    DNS_BLOCK="DNS=${CUSTOM_DNS}"
+                    DNS_SUMMARY="${CUSTOM_DNS} (Custom)"
+                    ok "Configured custom DNS (${CUSTOM_DNS})."
+                    break
+                else
+                    err "DNS IP cannot be empty."
+                fi
+                ;;
+            *)
+                err "Please enter 1, 2, or 3."
+                ;;
+        esac
+    done
 fi
 
-# [NOTE] /dev/dri exposes Linux Direct Rendering Infrastructure (Intel QuickSync,
-#   AMD VCN/VA-API). Passing it into the container lets Jellyfin transcode video
-#   on the GPU instead of maxing out your CPU.
 if [[ -d /dev/dri ]]; then
     echo ""
     info "GPU hardware rendering device (/dev/dri) detected."
@@ -745,6 +785,9 @@ echo "  Install Mode:  ${INSTALL_MODE}"
 echo "  Instance Name: ${APP_NAME}"
 echo "  Media Folder:  ${MEDIA_PATH} (${MEDIA_FSTYPE})"
 echo "  Web UI Port:   ${JELLYFIN_PORT}"
+if [[ "$INSTALL_MODE" == "container" ]]; then
+    echo "  Container DNS: ${DNS_SUMMARY}"
+fi
 echo "  GPU Accel:     ${ENABLE_GPU}"
 echo ""
 if ! ask_yes_no "Proceed with installation?" "Y"; then
@@ -764,14 +807,9 @@ if [[ "$INSTALL_MODE" == "container" ]]; then
 
     GPU_BLOCK=""
     if [[ "$ENABLE_GPU" == true ]]; then
-        # [NOTE] GroupAdd=keep-groups passes your host's video/render group
-        #   permissions into the rootless container so /dev/dri is accessible.
         GPU_BLOCK=$'# GPU Hardware Transcoding\nAddDevice=/dev/dri:/dev/dri\nGroupAdd=keep-groups'
     fi
 
-    # [NOTE] Quadlet files (.container) let systemd manage Podman containers
-    #   natively. Restart=on-failure ensures crashes auto-recover while manual
-    #   stops in Podman Desktop or systemctl stay stopped.
     info "Writing Podman Quadlet: ${QUADLET_DIR}/${APP_NAME}.container"
     cat > "${QUADLET_DIR}/${APP_NAME}.container" <<EOF
 [Unit]
@@ -784,6 +822,7 @@ Image=docker.io/jellyfin/jellyfin:latest
 ContainerName=${APP_NAME}
 AutoUpdate=registry
 Timezone=local
+${DNS_BLOCK}
 
 PublishPort=${JELLYFIN_PORT}:8096
 
@@ -818,25 +857,22 @@ else
         sudo apt-get update
         sudo apt-get install -y jellyfin
     else
-        # Fedora / RHEL / Rocky / Alma via RPM Fusion
         EL_VER=$(rpm -E %rhel 2>/dev/null || echo "")
+        RPMFUSION_MIRROR="mirrors.rpmfusion.org"
         if [[ "$OS_ID" == "fedora" ]]; then
             FED_VER=$(rpm -E %fedora)
             sudo dnf install -y \
-                "https://rpmfusion.org{FED_VER}.noarch.rpm" \
-                "https://rpmfusion.org{FED_VER}.noarch.rpm"
+                "https://${RPMFUSION_MIRROR}/free/fedora/rpmfusion-free-release-${FED_VER}.noarch.rpm" \
+                "https://${RPMFUSION_MIRROR}/nonfree/fedora/rpmfusion-nonfree-release-${FED_VER}.noarch.rpm"
         elif [[ -n "$EL_VER" ]]; then
             sudo dnf install -y epel-release
             sudo dnf install -y \
-                "https://rpmfusion.org{EL_VER}.noarch.rpm" \
-                "https://rpmfusion.org{EL_VER}.noarch.rpm"
+                "https://${RPMFUSION_MIRROR}/free/el/rpmfusion-free-release-${EL_VER}.noarch.rpm" \
+                "https://${RPMFUSION_MIRROR}/nonfree/el/rpmfusion-nonfree-release-${EL_VER}.noarch.rpm"
         fi
         sudo dnf install -y jellyfin acl
     fi
 
-    # [NOTE] In native mode, Jellyfin runs under the 'jellyfin' system user.
-    #   Using Access Control Lists (setfacl) grants the jellyfin user read/execute
-    #   access to your media folder without changing folder ownership away from you.
     if [[ "$MEDIA_FSTYPE" != "nfs"* && "$MEDIA_FSTYPE" != "cifs" && "$MEDIA_FSTYPE" != "smb"* ]]; then
         info "Granting 'jellyfin' user read access to ${MEDIA_PATH} via ACL..."
         sudo setfacl -R -m u:jellyfin:rx "$MEDIA_PATH" 2>/dev/null || \
@@ -846,8 +882,6 @@ else
         warn "Network share detected: ensure mount options allow the 'jellyfin' user to read ${MEDIA_PATH}."
     fi
 
-    # [NOTE] Add the 'jellyfin' system user to video/render groups if GPU hardware
-    #   transcoding was requested.
     if [[ "$ENABLE_GPU" == true ]]; then
         for grp in render video; do
             if getent group "$grp" >/dev/null 2>&1; then
@@ -859,6 +893,7 @@ else
     info "Enabling and starting system jellyfin.service..."
     sudo systemctl enable --now jellyfin.service
 fi
+
 
 # ==============================================================================
 # 11. WRITE SIMPLE RESTORE & CLEANUP GUIDE (HOW_TO_RESTORE.txt)
@@ -898,6 +933,12 @@ ${RESTORE_STEPS}
    * Remove unused/old container images:   podman image prune -f
    * Clean package cache (Native mode):    sudo apt autoremove -y   (or sudo dnf clean all)
    * Uninstall Jellyfin cleanly anytime:   ./$(basename "$0") --uninstall ${APP_NAME}
+   
+4. TROUBLESHOOTING DESKTOP VPNs (PIA, Mullvad, ProtonVPN, etc.):
+   * If you use a VPN with a strict Kill Switch enabled, or if metadata providers
+     (like AniList or TMDB) block your VPN IP, add /usr/bin/pasta to your VPN's
+     Split Tunneling "Bypass VPN" list and restart Jellyfin:
+       systemctl --user restart ${APP_NAME}.service
 ================================================================================
 EOF
 
