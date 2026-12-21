@@ -79,7 +79,11 @@ Once the script finishes, open the printed local URL in your browser:
 
 ## Backing Up & Restoring
 
-* **Creating a Backup:** Run `~/easy-jellyfin-setup.sh --backup`. Your archive is saved to `~/backups/jellyfin/jellyfin_YYYY-MM-DD_HHMM.tar.gz` (excluding disposable cache/transcode folders). You can copy that `.tar.gz` file to your NAS, USB drive, or cloud storage whenever you like.
+* **Creating a Backup:**
+  ```bash
+  ~/easy-jellyfin-setup.sh --backup.
+  ```
+* Your archive is saved to `~/backups/jellyfin/jellyfin_YYYY-MM-DD_HHMM.tar.gz` (excluding disposable cache/transcode folders). You can copy that `.tar.gz` file to your NAS, USB drive, or cloud storage whenever you like.
 * **Restoring a Container Backup:**
   ```bash
   systemctl --user stop jellyfin.service
@@ -100,7 +104,13 @@ Once the script finishes, open the printed local URL in your browser:
     ```
 
 ---
+## Companion Projects
 
+* **[AVF — Automatic Video Finder](https://github.com/deadlinkuser/avf):** Read-only media library scanner that finds oversized or legacy-codec folders and queues them directly into AVE.
+* **[AVE — Automatic Video Encoder](https://github.com/deadlinkuser/ave):** Rootless automatic video encoder container—pair it with ABR to keep your media library compact, standardized, and direct-play friendly.
+* **[ABR - Automatic Batch Renamer](https://github.com/deadlinkuser/abr):** Rootless container Web GUI for batch-renaming Jellyfin and Plex media libraries with reusable saved rules, one-click Jellyfin/Plex cleanup presets.
+
+---
 ## Feedback & Contributions
 
 This project is currently in **`v2.0.1-beta`**. If you run into a quirk on your distro, have an idea to make the prompts clearer for newcomers, or want to suggest an improvement, please open an issue or discussion:
