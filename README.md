@@ -109,4 +109,4 @@ This project is currently in **`v2.0.1-beta`**. If you run into a quirk on your 
 ## Reporting Issues & Feedback
 
 * **GitHub:** Open a [GitHub Issue](https://github.com).
-* **No GitHub Account?** Email **`deadlinkuser@proton.me`** (or click **Email Feedback** in the Web UI) with a quick description of your setup and what happened.
+* **No GitHub Account?** Email **`deadlinkuser [at] proton [dot] me`** (or click **Email Feedback** in the Web UI) with a quick description of your setup and what happened.
