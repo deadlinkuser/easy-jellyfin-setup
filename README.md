@@ -105,3 +105,8 @@ Once the script finishes, open the printed local URL in your browser:
 
 This project is currently in **`v2.0.1-beta`**. If you run into a quirk on your distro, have an idea to make the prompts clearer for newcomers, or want to suggest an improvement, please open an issue or discussion:
 * **Feedback & Issues:** https://github.com/deadlinkuser/easy-jellyfin-setup/issues
+
+## Reporting Issues & Feedback
+
+* **GitHub:** Open a [GitHub Issue](https://github.com).
+* **No GitHub Account?** Email **`deadlinkuser@proton.me`** (or click **Email Feedback** in the Web UI) with a quick description of your setup and what happened.
