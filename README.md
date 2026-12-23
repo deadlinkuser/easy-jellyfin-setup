@@ -2,7 +2,7 @@
 
 A beginner-friendly, interactive Bash installer for setting up **Jellyfin Media Server** on Linux—supporting both **Rootless Podman Containers (Quadlets)** and **Native Linux Package Installs** with smart network storage detection and safe on-demand backups.
 
-> **Status:** `v2.0.1-beta` — Looking for the previous `v1.4.1` release with automated two-stage `systemd` backup timers? -(not recommended for the typical home user)- Grab it anytime from the [`v1.4.1` tag](https://github.com/deadlinkuser/easy-jellyfin-setup/releases/tag/v1.4.1) or the `archive-v1.4.1` branch (not recommended for the typical home user).
+> **Status:** `v2.0.1-beta` — Looking for the previous `v1.4.1` release with automated two-stage `systemd` backup timers? -(not recommended for the typical home user)- Grab it anytime from the [`v1.4.1` tag](https://https://https://https://https://https://github.comdeadlinkuser/aid/issuesdeadlinkuser/avfdeadlinkuser/avedeadlinkuser/abrdeadlinkuser/easy-jellyfin-setup/deadlinkuser/easy-jellyfin-setup/releases/tag/v1.4.1) or the `archive-v1.4.1` branch (not recommended for the typical home user).
 
 ---
 
@@ -104,19 +104,20 @@ Once the script finishes, open the printed local URL in your browser:
     ```
 
 ---
+
 ## Companion Projects
 
-* **[AVF — Automatic Video Finder](https://github.com/deadlinkuser/avf):** Read-only media library scanner that finds oversized or legacy-codec folders and queues them directly into AVE.
-* **[AVE — Automatic Video Encoder](https://github.com/deadlinkuser/ave):** Rootless automatic video encoder container—pair it with ABR to keep your media library compact, standardized, and direct-play friendly.
-* **[ABR - Automatic Batch Renamer](https://github.com/deadlinkuser/abr):** Rootless container Web GUI for batch-renaming Jellyfin and Plex media libraries with reusable saved rules, one-click Jellyfin/Plex cleanup presets.
+* **[AID — All Inclusive Dashboard](https://https://github.comdeadlinkuser/aid):** Central home server hub to launch, manage, back up, and update your apps.
+* **[ABR — Automatic Batch Renamer](https://https://github.comdeadlinkuser/abr):** Batch-rename Jellyfin and Plex media libraries with reusable saved rules and live previews.
+* **[AVE — Automatic Video Encoder](https://https://github.comdeadlinkuser/ave):** Predictable watch-to-output video transcoding queue with optional VAAPI hardware acceleration.
+* **[AVF — Automatic Video Finder](https://https://github.comdeadlinkuser/avf):** Read-only media scanner that finds oversized or legacy-codec folders and queues them into AVE.
 
----
-## Feedback & Contributions
+## Accessibility & Ease-of-Use
 
-This project is currently in **`v2.0.1-beta`**. If you run into a quirk on your distro, have an idea to make the prompts clearer for newcomers, or want to suggest an improvement, please open an issue or discussion:
-* **Feedback & Issues:** https://github.com/deadlinkuser/easy-jellyfin-setup/issues
+* **Designed for Physical & Cognitive Comfort:** Built for low vision, motor impairments/tremors, color blindness, keyboard navigation, and Speech-to-Text voice control.
+* **Unified Suite Interface:** Features a single slide-out `☰ Menu` drawer, `44px+` tap targets, confirmation prompts on destructive actions, wide scrollbars, and zero horizontal scrolling.
 
-## Reporting Issues & Feedback
+## Feedback & Support
 
-* **GitHub:** Open a [GitHub Issue](https://github.com).
-* **No GitHub Account?** Email **`deadlinkuser [at] proton [dot] me`** (or click **Email Feedback** in the Web UI) with a quick description of your setup and what happened.
+* **GitHub Issues:** [https://https://github.comdeadlinkuser/easy-jellyfin-setup/issues](https://https://github.comdeadlinkuser/easy-jellyfin-setup/issues)
+* **No GitHub Account?** Email **`deadlinkuser [at] proton [dot] me`** (or click **Email Feedback** inside the Web UI).
