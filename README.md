@@ -119,5 +119,11 @@ Once the script finishes, open the printed local URL in your browser:
 
 ## Feedback & Support
 
-* **GitHub Issues:** [https://https://github.comdeadlinkuser/easy-jellyfin-setup/issues](https://https://github.comdeadlinkuser/easy-jellyfin-setup/issues)
+* **GitHub Issues:** https://github.com/deadlinkuser/easy-jellyfin-setup/issues
 * **No GitHub Account?** Email **`deadlinkuser [at] proton [dot] me`** (or click **Email Feedback** inside the Web UI).
+
+---
+
+## Credits & Contributors
+* **Vi** — Systems & Suite Integration (cross-app workflow integration, repository coordination, and release testing)
+* **adman99** — Lead UX Testing & Feature Design (workflow feedback and real-world release testing)
