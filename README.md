@@ -107,10 +107,10 @@ Once the script finishes, open the printed local URL in your browser:
 
 ## Companion Projects
 
-* **[AID — All Inclusive Dashboard](https://https://github.comdeadlinkuser/aid):** Central home server hub to launch, manage, back up, and update your apps.
-* **[ABR — Automatic Batch Renamer](https://https://github.comdeadlinkuser/abr):** Batch-rename Jellyfin and Plex media libraries with reusable saved rules and live previews.
-* **[AVE — Automatic Video Encoder](https://https://github.comdeadlinkuser/ave):** Predictable watch-to-output video transcoding queue with optional VAAPI hardware acceleration.
-* **[AVF — Automatic Video Finder](https://https://github.comdeadlinkuser/avf):** Read-only media scanner that finds oversized or legacy-codec folders and queues them into AVE.
+* **[AID — All Inclusive Dashboard](https://github.com/deadlinkuser/aid):** Central home server hub to launch, manage, back up, and update your apps.
+* **[ABR — Automatic Batch Renamer](https://github.com/deadlinkuser/abr):** Batch-rename Jellyfin and Plex media libraries with reusable saved rules and live previews.
+* **[AVE — Automatic Video Encoder](https://github.com/deadlinkuser/ave):** Predictable watch-to-output video transcoding queue with optional VAAPI hardware acceleration.
+* **[AVF — Automatic Video Finder](https://github.com/deadlinkuser/avf):** Read-only media scanner that finds oversized or legacy-codec folders and queues them into AVE.
 
 ## Accessibility & Ease-of-Use
 
